@@ -101,7 +101,85 @@ document.addEventListener('keydown', function (e) {
   if (k.indexOf('arrow') === 0) e.preventDefault();
 });
 
-draw();
+// Part 3: apples and growing.
+// Each snake moves one cell every tick. Eating an apple means the tail stays put, so the snake grows by one.
+var TICK = 150;
+var APPLE_COUNT = 3;
+var COL_APPLE = '#ff3333';
+var apples = [];
+
+function onSnake(col, row) {
+  var bodies = [snakeOne, snakeTwo];
+  for (var s = 0; s < bodies.length; s++) {
+    for (var i = 0; i < bodies[s].length; i++) {
+      if (bodies[s][i][0] === col && bodies[s][i][1] === row) return true;
+    }
+  }
+  return false;
+}
+
+function appleAt(col, row) {
+  for (var i = 0; i < apples.length; i++) {
+    if (apples[i][0] === col && apples[i][1] === row) return i;
+  }
+  return -1;
+}
+
+function placeApple() {
+  // Try random cells until one is empty and inside the walls.
+  // The try limit means this can never loop forever.
+  for (var tries = 0; tries < 200; tries++) {
+    var col = 1 + Math.floor(Math.random() * (COLS - 2));
+    var row = 1 + Math.floor(Math.random() * (ROWS - 2));
+    if (!onSnake(col, row) && appleAt(col, row) < 0) {
+      apples.push([col, row]);
+      return;
+    }
+  }
+}
+
+function fillApples() {
+  for (var n = apples.length; n < APPLE_COUNT; n++) {
+    placeApple();
+  }
+}
+
+function moveSnake(body, dir) {
+  var head = [body[0][0] + dir[0], body[0][1] + dir[1]];
+  body.unshift(head);
+  var a = appleAt(head[0], head[1]);
+  if (a >= 0) {
+    // Ate it: keep the tail, so the snake is one cell longer.
+    apples.splice(a, 1);
+    return;
+  }
+  body.pop();
+}
+
+function drawApples() {
+  for (var i = 0; i < apples.length; i++) {
+    drawCell(apples[i][0], apples[i][1], COL_APPLE);
+  }
+}
+
+function render() {
+  drawBoard();
+  drawApples();
+  drawSnake(snakeOne, COL_ONE, COL_HEAD_ONE);
+  drawSnake(snakeTwo, COL_TWO, COL_HEAD_TWO);
+}
+
+function tick() {
+  // Snake one moves first, so if both reach one apple in the same tick, snake one gets it.
+  moveSnake(snakeOne, dirOne);
+  moveSnake(snakeTwo, dirTwo);
+  fillApples();
+  render();
+}
+
+fillApples();
+render();
+setInterval(tick, TICK);
 </script>
 </body>
 </html>
