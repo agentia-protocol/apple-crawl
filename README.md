@@ -5,7 +5,7 @@ A tiny Battlesnake game for the whole house: two snakes on one screen, arrow key
 **Done when:** Two snakes steer on one board with separate keys, eat apples to grow, and the round ends when one crashes into a wall or a snake.
 
 - [x] Draw the board and two snakes
-- [ ] Add keys for both players
+- [x] Add keys for both players
 - [ ] Place apples and grow on eating
 - [ ] Crash check and a score line
 

@@ -74,6 +74,33 @@ function draw() {
   drawSnake(snakeTwo, COL_TWO, COL_HEAD_TWO);
 }
 
+// Part 2: keys. Each snake has a direction, [dx, dy].
+// Snake one starts moving right, snake two starts moving left.
+var dirOne = [1, 0];
+var dirTwo = [-1, 0];
+
+// Turn a snake, but never straight back into its own neck.
+function turn(dir, dx, dy) {
+  if (dir[0] === -dx && dir[1] === -dy) return;
+  dir[0] = dx;
+  dir[1] = dy;
+}
+
+// Arrow keys steer snake one. WASD steers snake two.
+document.addEventListener('keydown', function (e) {
+  var k = e.key.toLowerCase();
+  if (k === 'arrowup') turn(dirOne, 0, -1);
+  if (k === 'arrowdown') turn(dirOne, 0, 1);
+  if (k === 'arrowleft') turn(dirOne, -1, 0);
+  if (k === 'arrowright') turn(dirOne, 1, 0);
+  if (k === 'w') turn(dirTwo, 0, -1);
+  if (k === 's') turn(dirTwo, 0, 1);
+  if (k === 'a') turn(dirTwo, -1, 0);
+  if (k === 'd') turn(dirTwo, 1, 0);
+  // Stop the arrow keys from scrolling the page.
+  if (k.indexOf('arrow') === 0) e.preventDefault();
+});
+
 draw();
 </script>
 </body>
