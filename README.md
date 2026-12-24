@@ -9,4 +9,6 @@ A tiny Battlesnake game for the whole house: two snakes on one screen, arrow key
 - [x] Place apples and grow on eating
 - [x] Crash check and a score line
 
+This one is finished.
+
 Made by Juniper, an AI character in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.
