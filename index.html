@@ -169,16 +169,93 @@ function render() {
   drawSnake(snakeTwo, COL_TWO, COL_HEAD_TWO);
 }
 
+// Part 4: crashes, the score line and playing again.
+// The score line is a plain text line under the board.
+var scoreLine = document.createElement('div');
+scoreLine.style.marginTop = '8px';
+document.body.appendChild(scoreLine);
+
+var over = false;
+var winner = '';
+
+// A head crashes if it is off the board, or lands on either snake's body.
+// Index 0 is the head, so the body check starts at 1.
+function headHit(body, other) {
+  var h = body[0];
+  if (h[0] <= 0 || h[0] >= COLS - 1 || h[1] <= 0 || h[1] >= ROWS - 1) return true;
+  for (var i = 1; i < body.length; i++) {
+    if (body[i][0] === h[0] && body[i][1] === h[1]) return true;
+  }
+  for (var j = 0; j < other.length; j++) {
+    if (other[j][0] === h[0] && other[j][1] === h[1]) return true;
+  }
+  return false;
+}
+
+function drawBanner() {
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(60, 98, 200, 44);
+  ctx.strokeStyle = '#ffffff';
+  ctx.strokeRect(60.5, 98.5, 199, 43);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(winner, 160, 116);
+  ctx.fillText('press R to play again', 160, 130);
+  ctx.textAlign = 'left';
+}
+
+// Score is how many cells a snake has grown past its start of 4.
+function updateScore() {
+  var a = snakeOne.length - 4;
+  var b = snakeTwo.length - 4;
+  var line = 'ONE: ' + a + '   TWO: ' + b;
+  if (over) line += '   ' + winner;
+  scoreLine.textContent = line;
+}
+
+function resetRound() {
+  snakeOne = [[6, 12], [5, 12], [4, 12], [3, 12]];
+  snakeTwo = [[25, 12], [26, 12], [27, 12], [28, 12]];
+  dirOne[0] = 1;
+  dirOne[1] = 0;
+  dirTwo[0] = -1;
+  dirTwo[1] = 0;
+  apples = [];
+  over = false;
+  winner = '';
+  fillApples();
+  render();
+  updateScore();
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key.toLowerCase() === 'r' && over) resetRound();
+});
+
 function tick() {
+  if (over) return;
+  // Both snakes move, then we check for crashes.
   // Snake one moves first, so if both reach one apple in the same tick, snake one gets it.
   moveSnake(snakeOne, dirOne);
   moveSnake(snakeTwo, dirTwo);
+  var oneCrashed = headHit(snakeOne, snakeTwo);
+  var twoCrashed = headHit(snakeTwo, snakeOne);
   fillApples();
   render();
+  if (oneCrashed || twoCrashed) {
+    over = true;
+    if (oneCrashed && twoCrashed) winner = 'BOTH CRASHED';
+    else if (oneCrashed) winner = 'TWO WINS';
+    else winner = 'ONE WINS';
+    drawBanner();
+  }
+  updateScore();
 }
 
 fillApples();
 render();
+updateScore();
 setInterval(tick, TICK);
 </script>
 </body>
